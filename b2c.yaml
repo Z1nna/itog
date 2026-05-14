@@ -1,0 +1,2213 @@
+openapi: 3.1.0
+info:
+  title: NeoMarket Order Service
+  version: 0.1.1-neomarket-merge
+  description: |
+    Итоговый B2C OpenAPI: основа — артефакты команды «Топ 10% БРС»;
+    канонические требования — папка флоу/ (INDEX.md, b2c-*-flows.md).
+    Каталог: закрыты пустые schema {}, добавлены filters/sort по флоу B2C-1 и черновику «Без Диких Ягод».
+paths:
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Регистрация покупателя
+      operationId: register_api_auth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuyerCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login
+      operationId: login_api_auth_login_post
+      parameters:
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Обновить токены
+      operationId: refresh_api_auth_refresh_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Выход
+      operationId: logout_api_auth_logout_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/addresses:
+    post:
+      tags:
+        - addresses
+      summary: Create Address
+      operationId: create_address_api_addresses_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - HTTPBearer: []
+  '/api/addresses/{address_id}':
+    get:
+      tags:
+        - addresses
+      summary: Get Address
+      operationId: get_address_api_addresses__address_id__get
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Address Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+        - addresses
+      summary: Update Address
+      operationId: update_address_api_addresses__address_id__patch
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Address Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - addresses
+      summary: Delete Address
+      operationId: delete_address_api_addresses__address_id__delete
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: address_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Address Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/me:
+    get:
+      tags:
+        - Buyer
+      summary: Получить профиль
+      description: Возвращает полную информацию о покупателе.
+      operationId: get_my_profile_api_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuyerResponse'
+      security:
+        - HTTPBearer: []
+    delete:
+      tags:
+        - Buyer
+      summary: Удалить аккаунт
+      operationId: delete_my_account_api_me_delete
+      responses:
+        '204':
+          description: Successful Response
+      security:
+        - HTTPBearer: []
+    patch:
+      tags:
+        - Buyer
+      summary: Обновить профиль
+      operationId: update_my_profile_api_me_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BuyerUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuyerResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - HTTPBearer: []
+  /api/cart:
+    get:
+      tags:
+        - cart
+      summary: Get Cart
+      operationId: get_cart_api_cart_get
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - cart
+      summary: Clear Cart
+      operationId: clear_cart_api_cart_delete
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/cart/items:
+    post:
+      tags:
+        - cart
+      summary: Add To Cart
+      operationId: add_to_cart_api_cart_items_post
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemAdd'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/cart/items/{item_id}':
+    patch:
+      tags:
+        - cart
+      summary: Update Cart Item
+      operationId: update_cart_item_api_cart_items__item_id__patch
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Item Id
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - cart
+      summary: Remove Cart Item
+      operationId: remove_cart_item_api_cart_items__item_id__delete
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Item Id
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/cart/validate:
+    get:
+      tags:
+        - cart
+      summary: Validate Cart
+      operationId: validate_cart_api_cart_validate_get
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Authorization
+        - name: X-Session-Id
+          in: header
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartValidationResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/catalog/products:
+    get:
+      tags:
+        - catalog
+      summary: List Products
+      operationId: list_products_api_catalog_products_get
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+              - type: 'null'
+            title: Category Id
+        - name: search
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            title: Search
+        - name: min_price
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: integer
+                minimum: 0
+              - type: 'null'
+            title: Min Price
+        - name: max_price
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: integer
+                minimum: 0
+              - type: 'null'
+            title: Max Price
+        - name: seller_id
+          in: query
+          required: false
+          schema:
+            anyOf:
+              - type: string
+                format: uuid
+              - type: 'null'
+            title: Seller Id
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Size
+        - name: filters
+          in: query
+          required: false
+          description: Динамические фильтры (флоу B2C-1), например filters[brand]=Apple
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            additionalProperties: true
+        - name: sort
+          in: query
+          required: false
+          description: Сортировка (флоу/b2c-catalog-flows.md)
+          schema:
+            type: string
+            enum:
+              - rating
+              - popularity
+              - price_asc
+              - price_desc
+              - date_desc
+              - discount_desc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogProductListResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/catalog/products/{product_id}':
+    get:
+      tags:
+        - catalog
+      summary: Get Product
+      operationId: get_product_api_catalog_products__product_id__get
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Product Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogProductDetail'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/catalog/products/{product_id}/similar':
+    get:
+      tags:
+        - catalog
+      summary: Get Similar
+      operationId: get_similar_api_catalog_products__product_id__similar_get
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Product Id
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 50
+            minimum: 1
+            default: 10
+            title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogSimilarResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/catalog/skus/{sku_id}':
+    get:
+      tags:
+        - catalog
+      summary: Get Sku
+      operationId: get_sku_api_catalog_skus__sku_id__get
+      parameters:
+        - name: sku_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Sku Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogSkuPublic'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/catalog/categories/tree:
+    get:
+      tags:
+        - catalog
+      summary: Get Categories Tree
+      operationId: get_categories_tree_api_catalog_categories_tree_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogCategoryTreeResponse'
+  '/api/catalog/categories/{category_id}/breadcrumbs':
+    get:
+      tags:
+        - catalog
+      summary: Get Breadcrumbs
+      operationId: get_breadcrumbs_api_catalog_categories__category_id__breadcrumbs_get
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Category Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CCatalogBreadcrumbsResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/favorites:
+    get:
+      tags:
+        - favorites
+      summary: List Favorites
+      operationId: list_favorites_api_favorites_get
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Limit
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+            title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteListResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/favorites/{product_id}':
+    post:
+      tags:
+        - favorites
+      summary: Add Favorite
+      operationId: add_favorite_api_favorites__product_id__post
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Product Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FavoriteResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - favorites
+      summary: Remove Favorite
+      operationId: remove_favorite_api_favorites__product_id__delete
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Product Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/favorites/{product_id}/subscribe':
+    post:
+      tags:
+        - favorites
+      summary: Subscribe To Product
+      operationId: subscribe_to_product_api_favorites__product_id__subscribe_post
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscribeRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CSubscribeCreatedResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/notifications:
+    get:
+      tags:
+        - notifications
+      summary: List Notifications
+      operationId: list_notifications_api_notifications_get
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: only_unread
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+            title: Only Unread
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Size
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/notifications/{notification_id}/read':
+    post:
+      tags:
+        - notifications
+      summary: Mark Read
+      operationId: mark_read_api_notifications__notification_id__read_post
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Notification Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/notifications/read-all:
+    post:
+      tags:
+        - notifications
+      summary: Mark All Read
+      operationId: mark_all_read_api_notifications_read_all_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/B2CMarkAllNotificationsResponse'
+      security:
+        - HTTPBearer: []
+  /api/orders:
+    post:
+      tags:
+        - orders
+      summary: Create Order
+      operationId: create_order_api_orders_post
+      security:
+        - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+        - orders
+      summary: List Orders
+      operationId: list_orders_api_orders_get
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            title: Page
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            minimum: 1
+            default: 20
+            title: Size
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderListResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/orders/{order_id}':
+    get:
+      tags:
+        - orders
+      summary: Get Order
+      operationId: get_order_api_orders__order_id__get
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  '/api/orders/{order_id}/cancel':
+    post:
+      tags:
+        - orders
+      summary: Cancel Order
+      operationId: cancel_order_api_orders__order_id__cancel_post
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/payment-methods:
+    get:
+      tags:
+        - payment-methods
+      summary: List Methods
+      operationId: list_methods_api_payment_methods_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PaymentMethodResponse'
+                type: array
+                title: Response List Methods Api Payment Methods Get
+      security:
+        - HTTPBearer: []
+    post:
+      tags:
+        - payment-methods
+      summary: Create Method
+      operationId: create_method_api_payment_methods_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - HTTPBearer: []
+  '/api/payment-methods/{method_id}':
+    patch:
+      tags:
+        - payment-methods
+      summary: Update Method
+      operationId: update_method_api_payment_methods__method_id__patch
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: method_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Method Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+        - payment-methods
+      summary: Delete Method
+      operationId: delete_method_api_payment_methods__method_id__delete
+      security:
+        - HTTPBearer: []
+      parameters:
+        - name: method_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+            title: Method Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    B2CCatalogProductShort:
+      type: object
+      description: Краткая карточка в списке каталога (флоу B2C-1)
+      required:
+        - id
+        - title
+        - in_stock
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        image:
+          anyOf:
+            - type: string
+              format: uri
+            - type: 'null'
+        price:
+          type: integer
+          minimum: 0
+        in_stock:
+          type: boolean
+        is_in_cart:
+          type: boolean
+          default: false
+    B2CCatalogProductListResponse:
+      type: object
+      description: |
+        Список товаров витрины. Пагинация — page/size (как в «Топ 10% БРС»)
+        или limit/total_count/offset (как в флоу/b2c-catalog-flows.md); допускаются оба набора полей.
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/B2CCatalogProductShort'
+        total_count:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 0
+        offset:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+    B2CCatalogProductDetail:
+      type: object
+      description: Полная публичная карточка товара (флоу B2C-3, прокси к B2B)
+      additionalProperties: true
+    B2CCatalogSimilarResponse:
+      type: object
+      description: Похожие товары (флоу B2C-4)
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/B2CCatalogProductShort'
+        total_count:
+          type: integer
+          minimum: 0
+    B2CCatalogSkuPublic:
+      type: object
+      description: Публичное представление SKU (флоу B2C-3)
+      additionalProperties: true
+    B2CCategoryTreeNode:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parent_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/B2CCategoryTreeNode'
+          default: []
+    B2CCatalogCategoryTreeResponse:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/B2CCategoryTreeNode'
+    B2CCatalogBreadcrumbCategory:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        parent_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+    B2CCatalogBreadcrumbsResponse:
+      type: array
+      description: Цепочка категорий от корня (флоу B2C-5, вариант массива как в INDEX)
+      items:
+        $ref: '#/components/schemas/B2CCatalogBreadcrumbCategory'
+    B2CSubscribeCreatedResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - created
+          default: created
+    B2CMarkAllNotificationsResponse:
+      type: object
+      required:
+        - updated_count
+      properties:
+        updated_count:
+          type: integer
+          minimum: 0
+    AddressCreate:
+      properties:
+        label:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Label
+        country:
+          type: string
+          title: Country
+        city:
+          type: string
+          title: City
+        street:
+          type: string
+          title: Street
+        building:
+          type: string
+          title: Building
+        apartment:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Apartment
+        postal_code:
+          type: string
+          title: Postal Code
+      type: object
+      required:
+        - country
+        - city
+        - street
+        - building
+        - postal_code
+      title: AddressCreate
+    AddressResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        label:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Label
+        country:
+          type: string
+          title: Country
+        city:
+          type: string
+          title: City
+        street:
+          type: string
+          title: Street
+        building:
+          type: string
+          title: Building
+        apartment:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Apartment
+        postal_code:
+          type: string
+          title: Postal Code
+        is_default:
+          type: boolean
+          title: Is Default
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - label
+        - country
+        - city
+        - street
+        - building
+        - apartment
+        - postal_code
+        - is_default
+        - created_at
+      title: AddressResponse
+    AddressUpdate:
+      properties:
+        label:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Label
+        country:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Country
+        city:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: City
+        street:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Street
+        building:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Building
+        apartment:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Apartment
+        postal_code:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Postal Code
+      type: object
+      title: AddressUpdate
+    BuyerCreate:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+        first_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Last Name
+        phone:
+          anyOf:
+            - type: string
+              maxLength: 20
+              format: phone
+            - type: 'null'
+          title: Phone
+      type: object
+      required:
+        - email
+        - password
+        - first_name
+        - last_name
+      title: BuyerCreate
+    BuyerResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        phone:
+          anyOf:
+            - type: string
+              format: phone
+            - type: 'null'
+          title: Phone
+        avatar_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Avatar Url
+        is_active:
+          type: boolean
+          title: Is Active
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+        - id
+        - email
+        - first_name
+        - last_name
+        - phone
+        - avatar_url
+        - is_active
+        - created_at
+        - updated_at
+      title: BuyerResponse
+    BuyerUpdate:
+      properties:
+        first_name:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: First Name
+        last_name:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Last Name
+        phone:
+          anyOf:
+            - type: string
+              format: phone
+            - type: 'null'
+          title: Phone
+      type: object
+      title: BuyerUpdate
+    CartItemAdd:
+      properties:
+        sku_id:
+          type: string
+          format: uuid
+          title: Sku Id
+        quantity:
+          type: integer
+          title: Quantity
+      type: object
+      required:
+        - sku_id
+        - quantity
+      title: CartItemAdd
+    CartItemResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        sku_id:
+          type: string
+          format: uuid
+          title: Sku Id
+        quantity:
+          type: integer
+          title: Quantity
+        product_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          title: Product Id
+        sku_name:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Sku Name
+        sku_price:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Sku Price
+        image_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Image Url
+        stock_quantity:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Stock Quantity
+        is_available:
+          type: boolean
+          title: Is Available
+          default: true
+      type: object
+      required:
+        - id
+        - sku_id
+        - quantity
+      title: CartItemResponse
+    CartItemUpdate:
+      properties:
+        quantity:
+          type: integer
+          exclusiveMinimum: 0
+          title: Quantity
+      type: object
+      required:
+        - quantity
+      title: CartItemUpdate
+    CartResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        items:
+          items:
+            $ref: '#/components/schemas/CartItemResponse'
+          type: array
+          title: Items
+        total_price:
+          type: integer
+          title: Total Price
+          readOnly: true
+        items_count:
+          type: integer
+          title: Items Count
+          readOnly: true
+      type: object
+      required:
+        - id
+        - items
+        - total_price
+        - items_count
+      title: CartResponse
+    CartValidationIssue:
+      properties:
+        sku_id:
+          type: string
+          format: uuid
+          title: Sku Id
+        reason:
+          type: string
+          title: Reason
+        requested:
+          type: integer
+          title: Requested
+        available:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Available
+      type: object
+      required:
+        - sku_id
+        - reason
+        - requested
+      title: CartValidationIssue
+    CartValidationResponse:
+      properties:
+        is_valid:
+          type: boolean
+          title: Is Valid
+        issues:
+          items:
+            $ref: '#/components/schemas/CartValidationIssue'
+          type: array
+          title: Issues
+      type: object
+      required:
+        - is_valid
+        - issues
+      title: CartValidationResponse
+    FavoriteListResponse:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/FavoriteResponse'
+          type: array
+          title: Items
+        total_count:
+          type: integer
+          title: Total Count
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+        - items
+        - total_count
+        - limit
+        - offset
+      title: FavoriteListResponse
+    FavoriteResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        product_id:
+          type: string
+          format: uuid
+          title: Product Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        product_name:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Product Name
+        current_price:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Current Price
+        image_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Image Url
+        in_stock:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: In Stock
+      type: object
+      required:
+        - id
+        - product_id
+        - created_at
+      title: FavoriteResponse
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          title: Password
+      type: object
+      required:
+        - email
+        - password
+      title: LoginRequest
+    NotificationListResponse:
+      properties:
+        total:
+          type: integer
+          title: Total
+        unread:
+          type: integer
+          title: Unread
+        items:
+          items:
+            $ref: '#/components/schemas/NotificationResponse'
+          type: array
+          title: Items
+      type: object
+      required:
+        - total
+        - unread
+        - items
+      title: NotificationListResponse
+    NotificationResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          $ref: '#/components/schemas/NotificationType'
+        title:
+          type: string
+          title: Title
+        body:
+          type: string
+          title: Body
+        payload:
+          additionalProperties: true
+          type: object
+          title: Payload
+        is_read:
+          type: boolean
+          title: Is Read
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - type
+        - title
+        - body
+        - payload
+        - is_read
+        - created_at
+      title: NotificationResponse
+    NotificationType:
+      type: string
+      enum:
+        - ORDER_STATUS
+        - PRODUCT_IN_STOCK
+        - PRICE_DOWN
+      title: NotificationType
+    OrderCreate:
+      properties:
+        idempotency_key:
+          type: string
+          format: uuid
+          title: Idempotency Key
+        address_id:
+          type: string
+          format: uuid
+          title: Address Id
+        payment_method_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          title: Payment Method Id
+        comment:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Comment
+      type: object
+      required:
+        - idempotency_key
+        - address_id
+      title: OrderCreate
+    OrderItemResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        sku_id:
+          type: string
+          format: uuid
+          title: Sku Id
+        product_id:
+          type: string
+          format: uuid
+          title: Product Id
+        product_title:
+          type: string
+          title: Product Title
+        seller_id:
+          type: string
+          format: uuid
+          title: Seller Id
+        sku_name:
+          type: string
+          title: Sku Name
+        image_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Image Url
+        unit_price:
+          type: integer
+          title: Unit Price
+        line_total:
+          type: integer
+          title: Line Total
+        quantity:
+          type: integer
+          title: Quantity
+        item_total:
+          type: integer
+          title: Item Total
+          readOnly: true
+      type: object
+      required:
+        - id
+        - sku_id
+        - product_id
+        - product_title
+        - seller_id
+        - sku_name
+        - image_url
+        - unit_price
+        - line_total
+        - quantity
+        - item_total
+      title: OrderItemResponse
+    OrderListResponse:
+      properties:
+        total:
+          type: integer
+          title: Total
+        items:
+          items:
+            $ref: '#/components/schemas/OrderShortResponse'
+          type: array
+          title: Items
+      type: object
+      required:
+        - total
+        - items
+      title: OrderListResponse
+    OrderResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        address:
+          $ref: '#/components/schemas/AddressResponse'
+        items:
+          items:
+            $ref: '#/components/schemas/OrderItemResponse'
+          type: array
+          title: Items
+        total_price:
+          type: integer
+          title: Total Price
+        comment:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Comment
+        payment_method_id:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          title: Payment Method Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+        - id
+        - status
+        - address
+        - items
+        - total_price
+        - comment
+        - payment_method_id
+        - created_at
+        - updated_at
+      title: OrderResponse
+    OrderShortResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total_price:
+          type: integer
+          title: Total Price
+        items_count:
+          type: integer
+          title: Items Count
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - status
+        - total_price
+        - items_count
+        - created_at
+      title: OrderShortResponse
+    OrderStatus:
+      type: string
+      enum:
+        - CREATED
+        - PAID
+        - ASSEMBLING
+        - DELIVERING
+        - DELIVERED
+        - CANCELLED
+        - CANCEL_PENDING
+      title: OrderStatus
+    PaymentMethodCreate:
+      properties:
+        cardholder_name:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Cardholder Name
+        card_number:
+          type: string
+          maxLength: 19
+          minLength: 12
+          title: Card Number
+        exp_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+          title: Exp Month
+        exp_year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+          title: Exp Year
+        is_default:
+          type: boolean
+          title: Is Default
+          default: false
+      type: object
+      required:
+        - cardholder_name
+        - card_number
+        - exp_month
+        - exp_year
+      title: PaymentMethodCreate
+    PaymentMethodResponse:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        cardholder_name:
+          type: string
+          title: Cardholder Name
+        last4:
+          type: string
+          title: Last4
+        exp_month:
+          type: integer
+          title: Exp Month
+        exp_year:
+          type: integer
+          title: Exp Year
+        is_default:
+          type: boolean
+          title: Is Default
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+        - id
+        - cardholder_name
+        - last4
+        - exp_month
+        - exp_year
+        - is_default
+        - created_at
+      title: PaymentMethodResponse
+    PaymentMethodUpdate:
+      properties:
+        cardholder_name:
+          anyOf:
+            - type: string
+              maxLength: 255
+              minLength: 1
+            - type: 'null'
+          title: Cardholder Name
+        exp_month:
+          anyOf:
+            - type: integer
+              maximum: 12
+              minimum: 1
+            - type: 'null'
+          title: Exp Month
+        exp_year:
+          anyOf:
+            - type: integer
+              maximum: 2100
+              minimum: 2000
+            - type: 'null'
+          title: Exp Year
+        is_default:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Is Default
+      type: object
+      title: PaymentMethodUpdate
+    RefreshRequest:
+      properties:
+        refresh_token:
+          type: string
+          title: Refresh Token
+      type: object
+      required:
+        - refresh_token
+      title: RefreshRequest
+    SubscribeRequest:
+      properties:
+        notify_on:
+          items:
+            type: string
+          type: array
+          title: Notify On
+      type: object
+      required:
+        - notify_on
+      title: SubscribeRequest
+    TokenResponse:
+      properties:
+        user_id:
+          type: string
+          title: User Id
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+        expires_in:
+          type: integer
+          title: Expires In
+        token_type:
+          type: string
+          title: Token Type
+          default: Bearer
+      type: object
+      required:
+        - user_id
+        - access_token
+        - refresh_token
+        - expires_in
+      title: TokenResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer
